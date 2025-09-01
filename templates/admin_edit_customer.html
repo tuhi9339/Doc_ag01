@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Admin – Edit {{ customer.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-10 mx-auto">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Edit Customer</h5>
+
+        <!-- MAIN FORM -->
+        <form id="editForm" action="{{ url_for('admin_edit_customer', customer_id=customer.id) }}" method="POST" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Name</label>
+              <input type="text" name="name" value="{{ customer.name }}" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Phone</label>
+              <input type="text" value="{{ customer.phone }}" class="form-control" disabled>
+              <div class="form-text">Phone is unique and cannot be changed.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" value="{{ customer.email }}" class="form-control">
+            </div>
+          </div>
+
+          <hr>
+          <h6>Verification Steps</h6>
+          <div class="row">
+            {% for s in customer.steps %}
+            <div class="col-md-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="step_{{ s.id }}" name="step_{{ s.id }}" {% if s.is_done %}checked{% endif %}>
+                <label class="form-check-label" for="step_{{ s.id }}">
+                  {{ s.order }}. {{ s.name }}
+                </label>
+                {% if s.updated_at %}
+                  <div class="form-text">Updated: {{ s.updated_at.strftime("%d %b %Y, %I:%M %p") }}</div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <hr>
+          <h6>Upload Additional Documents</h6>
+          <div id="doc-list">
+            <div class="input-group mb-2">
+              <input type="file" name="documents" class="form-control">
+            </div>
+          </div>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="add-doc">+ Add another</button>
+
+          <hr>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Invoice (optional)</label>
+              <input type="file" name="invoice" class="form-control">
+              {% if customer.invoice_path %}
+                <div class="form-text">Current: {{ customer.invoice_path.split('/')[-1] }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Courier Receipt (optional)</label>
+              <input type="file" name="courier_receipt" class="form-control">
+              {% if customer.courier_receipt_path %}
+                <div class="form-text">Current: {{ customer.courier_receipt_path.split('/')[-1] }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Save Changes</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Back</a>
+          </div>
+        </form>
+
+        <hr>
+        <h6>Existing Documents</h6>
+        {% if customer.documents %}
+          <ul class="list-group">
+            {% for d in customer.documents %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ d.filename }}</span>
+                <!-- Delete with fetch() instead of nested form -->
+                <button class="btn btn-sm btn-outline-danger" type="button" onclick="deleteDoc({{ d.id }})">&times; Delete</button>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="text-muted">No documents uploaded yet.</span>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Add more file inputs dynamically
+document.getElementById("add-doc").addEventListener("click", function(){
+  const wrapper = document.createElement("div");
+  wrapper.className = "input-group mb-2";
+  wrapper.innerHTML = '<input type="file" name="documents" class="form-control">';
+  document.getElementById("doc-list").appendChild(wrapper);
+});
+
+// Delete document via fetch
+async function deleteDoc(id){
+  if (!confirm('Delete this document?')) return;
+  const resp = await fetch(`{{ url_for('admin_delete_doc', doc_id=0) }}`.replace('0', id), { method: 'POST' });
+  if (resp.ok) location.reload();
+  else alert("Delete failed");
+}
+</script>
+{% endblock %}

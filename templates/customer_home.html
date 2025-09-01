@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Track your documents{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Enter your Tracking ID</h5>
+        <form method="POST" action="{{ url_for('customer_home') }}">
+          <div class="mb-3">
+            <input type="text" name="tracking_id" class="form-control" placeholder="e.g., TRK20250825123000AB12" required>
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Track</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
